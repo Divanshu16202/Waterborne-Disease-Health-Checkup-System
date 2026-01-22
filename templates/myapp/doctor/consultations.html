@@ -1,0 +1,90 @@
+{% extends 'myapp/base.html' %}
+
+{% block title %}Consultations - Doctor Portal{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row mb-4">
+        <div class="col-12">
+            <h1 class="display-6 fw-bold">
+                <i class="bi bi-chat-dots"></i> Consultations
+            </h1>
+            <p class="text-muted">Manage patient consultations and provide medical responses</p>
+        </div>
+    </div>
+
+    <!-- Filter -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="btn-group" role="group">
+                <a href="?status=all" class="btn btn-outline-primary {% if status_filter == 'all' %}active{% endif %}">
+                    All ({{ consultations|length }})
+                </a>
+                <a href="?status=pending" class="btn btn-outline-warning {% if status_filter == 'pending' %}active{% endif %}">
+                    Pending
+                </a>
+                <a href="?status=approved" class="btn btn-outline-info {% if status_filter == 'approved' %}active{% endif %}">
+                    Approved
+                </a>
+                <a href="?status=completed" class="btn btn-outline-success {% if status_filter == 'completed' %}active{% endif %}">
+                    Completed
+                </a>
+                <a href="?status=rejected" class="btn btn-outline-danger {% if status_filter == 'rejected' %}active{% endif %}">
+                    Rejected
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Consultations List -->
+    {% if consultations %}
+        <div class="row">
+            {% for consultation in consultations %}
+                <div class="col-lg-6 mb-4">
+                    <div class="card h-100 shadow-sm">
+                        <div class="card-header d-flex justify-content-between">
+                            <div>
+                                <h5 class="mb-0">{{ consultation.patient.first_name }} {{ consultation.patient.last_name }}</h5>
+                                <small class="text-muted">ID: {{ consultation.patient.id }}</small>
+                            </div>
+                            <span class="consultation-badge {{ consultation.status }}">{{ consultation.get_status_display }}</span>
+                        </div>
+                        <div class="card-body">
+                            <p class="card-text">
+                                <strong><i class="bi bi-calendar"></i> Requested:</strong> {{ consultation.requested_at|date:"M d, Y @ g:i A" }}<br>
+                                <strong><i class="bi bi-triangle"></i> Priority:</strong> 
+                                <span class="badge" style="background-color: {% if consultation.priority == 'High' %}#E74C3C{% elif consultation.priority == 'Medium' %}#F39C12{% else %}#27AE60{% endif %}">
+                                    {{ consultation.priority }}
+                                </span>
+                            </p>
+
+                            {% if consultation.assessment %}
+                                <div class="alert alert-light mb-3">
+                                    <h6 class="alert-heading text-muted">Assessment Info</h6>
+                                    <small>
+                                        <strong>Date:</strong> {{ consultation.assessment.created_at|date:"M d, Y" }}<br>
+                                        <strong>Risk:</strong> <span class="badge badge-{{ consultation.assessment.risk_level|lower }}">{{ consultation.assessment.risk_level }}</span><br>
+                                        <strong>Water Source:</strong> {{ consultation.assessment.water_source.name }}<br>
+                                        <strong>Symptoms:</strong> {{ consultation.assessment.symptoms|truncatewords:5 }}...
+                                    </small>
+                                </div>
+                            {% endif %}
+
+                            <div class="d-grid gap-2">
+                                <a href="{% url 'doctor_consultation_detail' consultation.id %}" class="btn btn-primary">
+                                    <i class="bi bi-eye"></i> View & Respond
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="alert alert-info alert-lg" role="alert">
+            <h6 class="alert-heading"><i class="bi bi-info-circle"></i> No Consultations</h6>
+            <p>No consultations found for the selected filter.</p>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,75 @@
+{% extends 'myapp/base.html' %}
+
+{% block title %}My Assessments - Water Disease Detection{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h1 class="display-6 fw-bold mb-0">
+                        <i class="bi bi-list-check"></i> My Assessments
+                    </h1>
+                </div>
+                <a href="{% url 'symptom_checker' %}" class="btn btn-primary">
+                    <i class="bi bi-plus-circle"></i> New Assessment
+                </a>
+            </div>
+        </div>
+    </div>
+
+    {% if assessments %}
+        <div class="table-responsive">
+            <table class="table table-hover table-striped">
+                <thead class="table-light">
+                    <tr>
+                        <th><i class="bi bi-calendar"></i> Date</th>
+                        <th><i class="bi bi-droplet"></i> Water Source</th>
+                        <th><i class="bi bi-virus"></i> Suspected Diseases</th>
+                        <th><i class="bi bi-shield"></i> Risk Level</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for assessment in assessments %}
+                        <tr>
+                            <td>
+                                <strong>{{ assessment.created_at|date:"M d, Y" }}</strong><br>
+                                <small class="text-muted">{{ assessment.created_at|time:"g:i A" }}</small>
+                            </td>
+                            <td>{{ assessment.water_source.name }}</td>
+                            <td>
+                                {% for disease in assessment.suspected_diseases.all|slice:":2" %}
+                                    <span class="badge bg-light text-dark">{{ disease.name }}</span>
+                                {% endfor %}
+                                {% if assessment.suspected_diseases.count > 2 %}
+                                    <span class="badge bg-secondary">+{{ assessment.suspected_diseases.count|add:"-2" }} more</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <span class="badge badge-{{ assessment.risk_level|lower }}">
+                                    {{ assessment.risk_level }}
+                                </span>
+                            </td>
+                            <td>
+                                <a href="{% url 'assessment_result' assessment.id %}" class="btn btn-sm btn-outline-primary">
+                                    <i class="bi bi-eye"></i> View
+                                </a>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="alert alert-info alert-lg" role="alert">
+            <h6 class="alert-heading"><i class="bi bi-info-circle"></i> No Assessments Yet</h6>
+            <p>You haven't completed any health assessments yet. Start your first assessment to check your health status.</p>
+            <a href="{% url 'symptom_checker' %}" class="btn btn-sm btn-primary">
+                <i class="bi bi-stethoscope"></i> Take Assessment
+            </a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,307 @@
+{% extends 'myapp/base.html' %}
+
+{% block title %}Register - Water Disease Detection{% endblock %}
+
+{% block content %}
+<div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); min-height: 100px; padding: 40px 0; margin-bottom: 40px;">
+    <div class="container text-center">
+        <h1 class="display-4 fw-bold text-white mb-3"><i class="bi bi-person-plus-fill"></i> Join Our Community</h1>
+        <p class="lead text-white" style="font-size: 1.1rem;">Create your account and start protecting yourself from water-borne diseases today!</p>
+    </div>
+</div>
+
+<div class="container mb-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow-lg" style="border: none; border-radius: 15px; box-shadow: 0 8px 30px rgba(0,0,0,0.15);">
+                <div class="card-header" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 15px 15px 0 0; padding: 30px; text-align: center;">
+                    <h3 class="mb-0 text-white"><i class="bi bi-pencil-square"></i> Registration Information</h3>
+                    <p class="text-white-50 mt-2 mb-0">Please fill in all fields below to complete your registration</p>
+                </div>
+                <div class="card-body p-5">
+                    <!-- Registration Form -->
+                    <form method="post" novalidate>
+                        {% csrf_token %}
+                        
+                        <!-- Account Type Description -->
+                        <div style="background: #F0F4FF; border-left: 4px solid #667eea; padding: 15px; border-radius: 8px; margin-bottom: 30px;">
+                            <p style="margin: 0; color: #555; line-height: 1.6;">
+                                <strong>Choose your account type:</strong> Are you a patient seeking health assessment and consultation, 
+                                or a healthcare professional offering expertise? Your role determines the features available to you.
+                            </p>
+                        </div>
+
+                        <!-- Role Selection -->
+                        <div class="mb-4">
+                            <label class="form-label fw-bold mb-3" style="font-size: 1.1rem;">Select Your Role</label>
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <input type="radio" class="btn-check" name="role" id="role_patient" value="patient" checked>
+                                    <label class="btn btn-outline-primary w-100 p-3" for="role_patient" style="border: 2px solid #667eea; cursor: pointer; transition: all 0.3s;">
+                                        <i class="bi bi-person" style="font-size: 1.3rem;"></i><br>
+                                        <strong>Patient</strong><br>
+                                        <small style="color: #666;">Get symptom assessment & consultation</small>
+                                    </label>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <input type="radio" class="btn-check" name="role" id="role_doctor" value="doctor">
+                                    <label class="btn btn-outline-success w-100 p-3" for="role_doctor" style="border: 2px solid #27AE60; cursor: pointer; transition: all 0.3s;">
+                                        <i class="bi bi-hospital" style="font-size: 1.3rem;"></i><br>
+                                        <strong>Doctor</strong><br>
+                                        <small style="color: #666;">Help patients with consultations</small>
+                                    </label>
+                                </div>
+                            </div>
+                            <small class="text-muted d-block mt-2"><i class="bi bi-info-circle"></i> Admin accounts are created by system administrators only.</small>
+                        </div>
+
+                        <hr style="margin: 30px 0;">
+                        {% csrf_token %}
+                        
+                        {% if messages %}
+                            {% for message in messages %}
+                                <div class="alert {% if message.tags %}alert-{{ message.tags }}{% else %}alert-info{% endif %} alert-dismissible fade show" role="alert">
+                                    <i class="bi {% if 'error' in message.tags %}bi-exclamation-circle-fill{% elif 'success' in message.tags %}bi-check-circle-fill{% else %}bi-info-circle-fill{% endif %}"></i>
+                                    <strong>{{ message }}</strong>
+                                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                                </div>
+                            {% endfor %}
+                        {% endif %}
+                        
+                        {% if form.non_field_errors %}
+                            <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                                <i class="bi bi-exclamation-triangle-fill"></i> <strong>Registration Failed!</strong>
+                                {% for error in form.non_field_errors %}
+                                    <p class="mb-1">{{ error }}</p>
+                                {% endfor %}
+                                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                            </div>
+                        {% endif %}
+
+                        {% if form.errors %}
+                            <div class="alert alert-danger alert-dismissible fade show" role="alert" style="border-left: 5px solid #dc3545;">
+                                <i class="bi bi-exclamation-triangle-fill"></i> <strong>⚠️ MISSING REQUIRED FIELDS:</strong>
+                                <div class="mt-3">
+                                    {% for field, errors in form.errors.items %}
+                                        {% if field != '__all__' %}
+                                            <div style="margin-bottom: 12px; padding: 10px; background-color: #fff5f5; border-left: 3px solid #dc3545; border-radius: 4px;">
+                                                <h6 style="color: #dc3545; margin-bottom: 5px; font-weight: 700;">
+                                                    📌 {{ field|upper }}
+                                                </h6>
+                                                <p style="color: #333; margin: 0;">
+                                                    {% for error in errors %}
+                                                        → {{ error }}{% if not forloop.last %}<br>{% endif %}
+                                                    {% endfor %}
+                                                </p>
+                                            </div>
+                                        {% endif %}
+                                    {% endfor %}
+                                </div>
+                                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close" style="position: absolute; top: 15px; right: 15px;"></button>
+                            </div>
+                        {% endif %}
+
+                        <!-- Basic Info -->
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label for="username" class="form-label fw-bold">
+                                    <span class="text-danger">*</span> USERNAME
+                                    {% if form.username.errors %}<span class="badge bg-danger ms-2">MISSING</span>{% endif %}
+                                </label>
+                                <input type="text" class="form-control {% if form.username.errors %}is-invalid{% endif %}" id="username" name="username" value="{{ form.username.value|default:'' }}" required>
+                                {% if form.username.errors %}
+                                    <div class="invalid-feedback d-block" style="font-weight: 600;">
+                                        <i class="bi bi-exclamation-circle"></i> {{ form.username.errors.0 }}
+                                    </div>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-6">
+                                <label for="email" class="form-label fw-bold">
+                                    <span class="text-danger">*</span> EMAIL ADDRESS
+                                    {% if form.email.errors %}<span class="badge bg-danger ms-2">INVALID</span>{% endif %}
+                                </label>
+                                <input type="email" class="form-control {% if form.email.errors %}is-invalid{% endif %}" id="email" name="email" value="{{ form.email.value|default:'' }}" required>
+                                {% if form.email.errors %}
+                                    <div class="invalid-feedback d-block" style="font-weight: 600;">
+                                        <i class="bi bi-exclamation-circle"></i> {{ form.email.errors.0 }}
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label for="first_name" class="form-label fw-bold">
+                                    FIRST NAME
+                                    {% if form.first_name.errors %}<span class="badge bg-danger ms-2">ERROR</span>{% endif %}
+                                </label>
+                                <input type="text" class="form-control {% if form.first_name.errors %}is-invalid{% endif %}" id="first_name" name="first_name" value="{{ form.first_name.value|default:'' }}">
+                                {% if form.first_name.errors %}
+                                    <div class="invalid-feedback d-block" style="font-weight: 600;">
+                                        <i class="bi bi-exclamation-circle"></i> {{ form.first_name.errors.0 }}
+                                    </div>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-6">
+                                <label for="last_name" class="form-label fw-bold">
+                                    LAST NAME
+                                    {% if form.last_name.errors %}<span class="badge bg-danger ms-2">ERROR</span>{% endif %}
+                                </label>
+                                <input type="text" class="form-control {% if form.last_name.errors %}is-invalid{% endif %}" id="last_name" name="last_name" value="{{ form.last_name.value|default:'' }}">
+                                {% if form.last_name.errors %}
+                                    <div class="invalid-feedback d-block" style="font-weight: 600;">
+                                        <i class="bi bi-exclamation-circle"></i> {{ form.last_name.errors.0 }}
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label for="phone" class="form-label fw-bold">
+                                    PHONE NUMBER
+                                    {% if form.phone.errors %}<span class="badge bg-danger ms-2">INVALID</span>{% endif %}
+                                </label>
+                                <input type="tel" class="form-control {% if form.phone.errors %}is-invalid{% endif %}" id="phone" name="phone" placeholder="+1-800-XXX-XXXX" value="{{ form.phone.value|default:'' }}">
+                                {% if form.phone.errors %}
+                                    <div class="invalid-feedback d-block" style="font-weight: 600;">
+                                        <i class="bi bi-exclamation-circle"></i> {{ form.phone.errors.0 }}
+                                    </div>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-6">
+                                <label for="address" class="form-label fw-bold">
+                                    ADDRESS
+                                    {% if form.address.errors %}<span class="badge bg-danger ms-2">ERROR</span>{% endif %}
+                                </label>
+                                <input type="text" class="form-control {% if form.address.errors %}is-invalid{% endif %}" id="address" name="address" value="{{ form.address.value|default:'' }}">
+                                {% if form.address.errors %}
+                                    <div class="invalid-feedback d-block" style="font-weight: 600;">
+                                        <i class="bi bi-exclamation-circle"></i> {{ form.address.errors.0 }}
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <!-- Doctor-Specific Fields -->
+                        <div id="doctor-fields" style="display: none;">
+                            <hr>
+                            <h5 class="mb-3"><i class="bi bi-hospital"></i> Doctor Information</h5>
+                            
+                            <div class="row mb-3">
+                                <div class="col-md-6">
+                                    <label for="specialization" class="form-label">Specialization <span class="text-danger">*</span></label>
+                                    <input type="text" class="form-control {% if form.specialization.errors %}is-invalid{% endif %}" id="specialization" name="specialization" placeholder="e.g., Infectious Diseases" value="{{ form.specialization.value|default:'' }}">
+                                    {% if form.specialization.errors %}
+                                        <div class="invalid-feedback d-block">
+                                            <i class="bi bi-exclamation-circle"></i> {{ form.specialization.errors.0 }}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="license_number" class="form-label">Medical License Number <span class="text-danger">*</span></label>
+                                    <input type="text" class="form-control {% if form.license_number.errors %}is-invalid{% endif %}" id="license_number" name="license_number" placeholder="License #" value="{{ form.license_number.value|default:'' }}">
+                                    {% if form.license_number.errors %}
+                                        <div class="invalid-feedback d-block">
+                                            <i class="bi bi-exclamation-circle"></i> {{ form.license_number.errors.0 }}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Password -->
+                        <hr>
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label for="password" class="form-label">Password <span class="text-danger">*</span></label>
+                                <input type="password" class="form-control {% if form.password.errors %}is-invalid{% endif %}" id="password" name="password" required>
+                                <small class="text-muted">Minimum 8 characters</small>
+                                {% if form.password.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        <i class="bi bi-exclamation-circle"></i> {{ form.password.errors.0 }}
+                                    </div>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-6">
+                                <label for="password_confirm" class="form-label">Confirm Password <span class="text-danger">*</span></label>
+                                <input type="password" class="form-control {% if form.password_confirm.errors %}is-invalid{% endif %}" id="password_confirm" name="password_confirm" required>
+                                {% if form.password_confirm.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        <i class="bi bi-exclamation-circle"></i> {{ form.password_confirm.errors.0 }}
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <!-- Terms -->
+                        <div class="mb-4">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="terms" required>
+                                <label class="form-check-label" for="terms">
+                                    I agree to the <a href="#" class="text-decoration-none">Terms of Service</a> and <a href="#" class="text-decoration-none">Privacy Policy</a>
+                                </label>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary w-100 py-2 fw-bold mb-3">
+                            <i class="bi bi-person-plus"></i> Register Account
+                        </button>
+                    </form>
+
+                    <div style="background: #F8F9FA; padding: 20px; border-radius: 10px; text-align: center;">
+                        <p class="text-muted mb-2" style="font-size: 0.95rem;">
+                            Already have an account? 
+                            <a href="{% url 'login' %}" class="fw-bold text-decoration-none" style="color: #667eea;">Login here</a>
+                        </p>
+                        <p class="text-muted mb-0" style="font-size: 0.9rem;">
+                            <i class="bi bi-shield-lock"></i> Your information is encrypted and kept secure
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.getElementById('role_patient').addEventListener('change', function() {
+        document.getElementById('doctor-fields').style.display = 'none';
+        document.getElementById('spec-required').style.display = 'none';
+        document.getElementById('license-required').style.display = 'none';
+    });
+    document.getElementById('role_doctor').addEventListener('change', function() {
+        document.getElementById('doctor-fields').style.display = 'block';
+        document.getElementById('spec-required').style.display = 'inline';
+        document.getElementById('license-required').style.display = 'inline';
+    });
+</script>
+
+<style>
+    /* Highlight invalid fields with red border */
+    .is-invalid {
+        border-color: #dc3545 !important;
+        border-width: 2px;
+    }
+    
+    /* Style for error messages */
+    .invalid-feedback {
+        display: block;
+        color: #dc3545;
+        margin-top: 0.5rem;
+        font-size: 0.875rem;
+        font-weight: 500;
+    }
+    
+    /* Add icon before error message */
+    .invalid-feedback i {
+        margin-right: 0.3rem;
+    }
+    
+    /* Focus state for invalid fields */
+    .is-invalid:focus {
+        border-color: #dc3545 !important;
+        box-shadow: 0 0 0 0.2rem rgba(220, 53, 69, 0.25);
+    }
+</style>
+{% endblock %}

@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AquaHealth | Water Borne Disease Dashboard</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #2c80b8;
+            --primary-dark: #1f5d87;
+            --secondary: #34a5da;
+            --success: #27ae60;
+            --warning: #f39c12;
+            --danger: #e74c3c;
+            --light: #f8f9fa;
+            --dark: #2c3e50;
+            --gray: #95a5a6;
+            --gray-light: #ecf0f1;
+            --border-radius: 10px;
+            --box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+            --transition: all 0.3s ease;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #f5f9fc;
+            color: var(--dark);
+            line-height: 1.6;
+        }
+
+        /* Header Styles */
+        header {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            padding: 1rem 0;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 2rem;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .logo i {
+            font-size: 1.8rem;
+        }
+
+        nav ul {
+            display: flex;
+            list-style: none;
+            gap: 1.5rem;
+        }
+
+        nav a {
+            color: white;
+            text-decoration: none;
+            font-weight: 500;
+            padding: 0.5rem 0.75rem;
+            border-radius: 4px;
+            transition: var(--transition);
+        }
+
+        nav a:hover, nav a.active {
+            background-color: rgba(255, 255, 255, 0.2);
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background-color: white;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+
+        /* Main Container */
+        .main-container {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 2rem;
+        }
+
+        /* Page Header */
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+
+        .page-header h1 {
+            color: var(--dark);
+            font-size: 2.2rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: var(--transition);
+        }
+
+        .btn:hover {
+            background-color: var(--primary-dark);
+            transform: translateY(-2px);
+        }
+
+        /* Cards Grid */
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2.5rem;
+        }
+
+        .card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            transition: var(--transition);
+            border-left: 5px solid var(--primary);
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.12);
+        }
+
+        .card h3 {
+            color: var(--dark);
+            margin-bottom: 0.5rem;
+            font-size: 1.1rem;
+        }
+
+        .card-value {
+            font-size: 2.2rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin: 0.5rem 0;
+        }
+
+        .card-footer {
+            color: var(--gray);
+            font-size: 0.9rem;
+            margin-top: 0.5rem;
+        }
+
+        .card-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 10px;
+            background-color: rgba(52, 152, 219, 0.1);
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+        }
+
+        /* Risk Indicators */
+        .risk-low {
+            color: var(--success);
+            font-weight: 600;
+            background-color: rgba(39, 174, 96, 0.1);
+            padding: 4px 12px;
+            border-radius: 20px;
+            display: inline-block;
+        }
+
+        .risk-medium {
+            color: var(--warning);
+            font-weight: 600;
+            background-color: rgba(243, 156, 18, 0.1);
+            padding: 4px 12px;
+            border-radius: 20px;
+            display: inline-block;
+        }
+
+        .risk-high {
+            color: var(--danger);
+            font-weight: 600;
+            background-color: rgba(231, 76, 60, 0.1);
+            padding: 4px 12px;
+            border-radius: 20px;
+            display: inline-block;
+        }
+
+        /* Content Sections */
+        .content-section {
+            background: white;
+            padding: 1.5rem;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            margin-bottom: 2rem;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            padding-bottom: 0.75rem;
+            border-bottom: 1px solid var(--gray-light);
+        }
+
+        .section-header h2 {
+            color: var(--dark);
+            font-size: 1.5rem;
+        }
+
+        /* Table Styles */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+
+        th {
+            background-color: var(--gray-light);
+            color: var(--dark);
+            font-weight: 600;
+            padding: 1rem;
+            text-align: left;
+        }
+
+        td {
+            padding: 1rem;
+            border-bottom: 1px solid var(--gray-light);
+        }
+
+        tr:hover {
+            background-color: rgba(52, 152, 219, 0.05);
+        }
+
+        /* Disease List */
+        .disease-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .disease-item {
+            background: var(--light);
+            border-radius: 8px;
+            padding: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            transition: var(--transition);
+        }
+
+        .disease-item:hover {
+            background-color: rgba(52, 152, 219, 0.1);
+        }
+
+        .disease-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background-color: rgba(52, 152, 219, 0.2);
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+        }
+
+        /* Map Container */
+        .map-container {
+            height: 300px;
+            background-color: var(--gray-light);
+            border-radius: var(--border-radius);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-top: 1rem;
+            color: var(--gray);
+            font-weight: 600;
+        }
+
+        /* Footer */
+        footer {
+            background-color: var(--dark);
+            color: white;
+            padding: 3rem 0 1.5rem;
+            margin-top: 3rem;
+        }
+
+        .footer-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 2rem;
+        }
+
+        .footer-content {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .footer-section h3 {
+            margin-bottom: 1.5rem;
+            font-size: 1.2rem;
+        }
+
+        .footer-section ul {
+            list-style: none;
+        }
+
+        .footer-section ul li {
+            margin-bottom: 0.75rem;
+        }
+
+        .footer-section a {
+            color: #ddd;
+            text-decoration: none;
+            transition: var(--transition);
+        }
+
+        .footer-section a:hover {
+            color: white;
+            padding-left: 5px;
+        }
+
+        .copyright {
+            text-align: center;
+            padding-top: 1.5rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            color: #aaa;
+            font-size: 0.9rem;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .header-container {
+                flex-direction: column;
+                gap: 1rem;
+                padding: 1rem;
+            }
+            
+            nav ul {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+            
+            .main-container {
+                padding: 0 1rem;
+            }
+            
+            .page-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 1rem;
+            }
+            
+            .cards-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .disease-list {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header>
+        <div class="header-container">
+            <div class="logo">
+                <i class="fas fa-tint"></i>
+                <span>AquaHealth</span>
+            </div>
+            <nav>
+                <ul>
+                    <li><a href="#" class="active"><i class="fas fa-home"></i> Dashboard</a></li>
+                    <li><a href="#"><i class="fas fa-stethoscope"></i> Disease Check</a></li>
+                    <li><a href="#"><i class="fas fa-map-marked-alt"></i> Risk Map</a></li>
+                    <li><a href="#"><i class="fas fa-chart-line"></i> Analytics</a></li>
+                    <li><a href="#"><i class="fas fa-book"></i> Resources</a></li>
+                </ul>
+            </nav>
+            <div class="user-info">
+                <div class="user-avatar">JD</div>
+                <span>John Doe</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <div class="main-container">
+        <!-- Page Header -->
+        <div class="page-header">
+            <h1><i class="fas fa-tint"></i> Water Borne Disease Dashboard</h1>
+            <button class="btn" id="newCheckBtn">
+                <i class="fas fa-plus-circle"></i> New Disease Check
+            </button>
+        </div>
+
+        <!-- Summary Cards -->
+        <div class="cards-grid">
+            <div class="card">
+                <div class="card-icon">
+                    <i class="fas fa-viruses"></i>
+                </div>
+                <h3>Total Diseases Tracked</h3>
+                <div class="card-value" id="totalDiseases">12</div>
+                <div class="card-footer">+2 from last month</div>
+            </div>
+            
+            <div class="card">
+                <div class="card-icon">
+                    <i class="fas fa-stethoscope"></i>
+                </div>
+                <h3>Your Health Checks</h3>
+                <div class="card-value" id="totalChecks">8</div>
+                <div class="card-footer">Last check: 2 days ago</div>
+            </div>
+            
+            <div class="card">
+                <div class="card-icon">
+                    <i class="fas fa-exclamation-triangle"></i>
+                </div>
+                <h3>High Risk Areas</h3>
+                <div class="card-value" id="highRiskAreas">3</div>
+                <div class="card-footer">Near your location: 1</div>
+            </div>
+            
+            <div class="card">
+                <div class="card-icon">
+                    <i class="fas fa-shield-alt"></i>
+                </div>
+                <h3>Prevention Tips</h3>
+                <div class="card-value" id="preventionTips">24</div>
+                <div class="card-footer">Updated weekly</div>
+            </div>
+        </div>
+
+        <!-- Recent Disease Checks -->
+        <div class="content-section">
+            <div class="section-header">
+                <h2><i class="fas fa-history"></i> Recent Disease Checks</h2>
+                <a href="#" class="btn" style="padding: 0.5rem 1rem; font-size: 0.9rem;">
+                    View All <i class="fas fa-arrow-right"></i>
+                </a>
+            </div>
+            
+            <table>
+                <thead>
+                    <tr>
+                        <th>Disease</th>
+                        <th>Symptoms</th>
+                        <th>Risk Level</th>
+                        <th>Date</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="recentChecksTable">
+                    <!-- Data will be populated by JavaScript -->
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Common Water Borne Diseases -->
+        <div class="content-section">
+            <div class="section-header">
+                <h2><i class="fas fa-bacteria"></i> Common Water Borne Diseases</h2>
+            </div>
+            
+            <div class="disease-list">
+                <div class="disease-item">
+                    <div class="disease-icon">
+                        <i class="fas fa-lungs-virus"></i>
+                    </div>
+                    <div>
+                        <h4>Cholera</h4>
+                        <p>Severe diarrhea and dehydration</p>
+                    </div>
+                    <span class="risk-high">High Risk</span>
+                </div>
+                
+                <div class="disease-item">
+                    <div class="disease-icon">
+                        <i class="fas fa-temperature-high"></i>
+                    </div>
+                    <div>
+                        <h4>Typhoid Fever</h4>
+                        <p>High fever, weakness, stomach pain</p>
+                    </div>
+                    <span class="risk-medium">Medium Risk</span>
+                </div>
+                
+                <div class="disease-item">
+                    <div class="disease-icon">
+                        <i class="fas fa-tint"></i>
+                    </div>
+                    <div>
+                        <h4>Dysentery</h4>
+                        <p>Bloody diarrhea, abdominal pain</p>
+                    </div>
+                    <span class="risk-medium">Medium Risk</span>
+                </div>
+                
+                <div class="disease-item">
+                    <div class="disease-icon">
+                        <i class="fas fa-liver"></i>
+                    </div>
+                    <div>
+                        <h4>Hepatitis A</h4>
+                        <p>Jaundice, fatigue, abdominal pain</p>
+                    </div>
+                    <span class="risk-low">Low Risk</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Risk Map -->
+        <div class="content-section">
+            <div class="section-header">
+                <h2><i class="fas fa-map-marked-alt"></i> Risk Areas Map</h2>
+            </div>
+            
+            <div class="map-container">
+                <div style="text-align: center;">
+                    <i class="fas fa-map fa-3x" style="margin-bottom: 1rem; color: var(--gray);"></i>
+                    <p>Interactive map showing water borne disease risk areas</p>
+                    <p style="font-size: 0.9rem; margin-top: 0.5rem;">Red zones indicate high risk areas</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <div class="footer-container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h3>AquaHealth</h3>
+                    <p>Providing real-time monitoring and prevention tools for water borne diseases to protect communities worldwide.</p>
+                    <div style="margin-top: 1rem;">
+                        <i class="fas fa-phone" style="margin-right: 10px;"></i> +1 (555) 123-4567<br>
+                        <i class="fas fa-envelope" style="margin-right: 10px;"></i> info@aquahealth.org
+                    </div>
+                </div>
+                
+                <div class="footer-section">
+                    <h3>Quick Links</h3>
+                    <ul>
+                        <li><a href="#"><i class="fas fa-chevron-right"></i> Disease Database</a></li>
+                        <li><a href="#"><i class="fas fa-chevron-right"></i> Prevention Guidelines</a></li>
+                        <li><a href="#"><i class="fas fa-chevron-right"></i> Emergency Contacts</a></li>
+                        <li><a href="#"><i class="fas fa-chevron-right"></i> Research & Reports</a></li>
+                    </ul>
+                </div>
+                
+                <div class="footer-section">
+                    <h3>Health Resources</h3>
+                    <ul>
+                        <li><a href="#"><i class="fas fa-chevron-right"></i> Symptom Checker</a></li>
+                        <li><a href="#"><i class="fas fa-chevron-right"></i> Water Testing Centers</a></li>
+                        <li><a href="#"><i class="fas fa-chevron-right"></i> Vaccination Info</a></li>
+                        <li><a href="#"><i class="fas fa-chevron-right"></i> Health Alerts</a></li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="copyright">
+                <p>&copy; 2023 AquaHealth. All rights reserved. | Data is updated in real-time from global health organizations.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Sample data for recent checks
+        const recentChecksData = [
+            {
+                disease: "Cholera",
+                symptoms: "Diarrhea, Dehydration",
+                risk: "high",
+                date: "15 Nov 2023"
+            },
+            {
+                disease: "Typhoid Fever",
+                symptoms: "Fever, Headache",
+                risk: "medium",
+                date: "12 Nov 2023"
+            },
+            {
+                disease: "Dysentery",
+                symptoms: "Bloody Stool, Cramps",
+                risk: "medium",
+                date: "8 Nov 2023"
+            },
+            {
+                disease: "Giardiasis",
+                symptoms: "Gas, Stomach Cramps",
+                risk: "low",
+                date: "5 Nov 2023"
+            },
+            {
+                disease: "Hepatitis A",
+                symptoms: "Jaundice, Fatigue",
+                risk: "low",
+                date: "1 Nov 2023"
+            }
+        ];
+
+        // Populate recent checks table
+        function populateRecentChecks() {
+            const tableBody = document.getElementById('recentChecksTable');
+            tableBody.innerHTML = '';
+            
+            recentChecksData.forEach(check => {
+                const row = document.createElement('tr');
+                
+                // Determine risk class
+                let riskClass = 'risk-low';
+                if (check.risk === 'medium') riskClass = 'risk-medium';
+                if (check.risk === 'high') riskClass = 'risk-high';
+                
+                row.innerHTML = `
+                    <td><strong>${check.disease}</strong></td>
+                    <td>${check.symptoms}</td>
+                    <td><span class="${riskClass}">${check.risk.charAt(0).toUpperCase() + check.risk.slice(1)} Risk</span></td>
+                    <td>${check.date}</td>
+                    <td>
+                        <button class="btn" style="padding: 0.25rem 0.75rem; font-size: 0.8rem;">
+                            <i class="fas fa-eye"></i> View
+                        </button>
+                    </td>
+                `;
+                
+                tableBody.appendChild(row);
+            });
+        }
+
+        // Update stats with animation
+        function animateCounter(elementId, targetValue) {
+            const element = document.getElementById(elementId);
+            let current = 0;
+            const increment = targetValue / 50; // Animate over 50 steps
+            const timer = setInterval(() => {
+                current += increment;
+                if (current >= targetValue) {
+                    element.textContent = targetValue;
+                    clearInterval(timer);
+                } else {
+                    element.textContent = Math.floor(current);
+                }
+            }, 30);
+        }
+
+        // Initialize dashboard
+        document.addEventListener('DOMContentLoaded', function() {
+            populateRecentChecks();
+            
+            // Animate counters on page load
+            setTimeout(() => {
+                animateCounter('totalDiseases', 12);
+                animateCounter('totalChecks', 8);
+                animateCounter('highRiskAreas', 3);
+                animateCounter('preventionTips', 24);
+            }, 500);
+            
+            // New check button functionality
+            document.getElementById('newCheckBtn').addEventListener('click', function() {
+                alert("Starting new disease check...\n\nThis would open a symptom checker form in a real application.");
+                
+                // Simulate adding a new check
+                const newCheck = {
+                    disease: "Waterborne Infection",
+                    symptoms: "Fever, Nausea",
+                    risk: "medium",
+                    date: new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
+                };
+                
+                recentChecksData.unshift(newCheck);
+                populateRecentChecks();
+                
+                // Update total checks counter
+                const currentChecks = parseInt(document.getElementById('totalChecks').textContent);
+                document.getElementById('totalChecks').textContent = currentChecks + 1;
+            });
+            
+            // Add hover effects to cards
+            const cards = document.querySelectorAll('.card');
+            cards.forEach(card => {
+                card.addEventListener('mouseenter', function() {
+                    this.style.transform = 'translateY(-5px)';
+                });
+                
+                card.addEventListener('mouseleave', function() {
+                    this.style.transform = 'translateY(0)';
+                });
+            });
+        });
+    </script>
+</body>
+</html>

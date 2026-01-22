@@ -1,0 +1,209 @@
+{% extends 'myapp/base.html' %}
+
+{% block title %}Admin Dashboard - Water Disease Detection{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row mb-4">
+        <div class="col-12">
+            <h1 class="display-6 fw-bold">
+                <i class="bi bi-gear"></i> Admin Dashboard
+            </h1>
+            <p class="text-muted">System administration and monitoring</p>
+        </div>
+    </div>
+
+    <!-- Key Metrics -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card">
+                <div class="card-body">
+                    <h6 class="card-title text-muted"><i class="bi bi-people"></i> Total Users</h6>
+                    <h2 class="mb-2">{{ total_users }}</h2>
+                    <small class="text-muted">
+                        Patients: <strong>{{ total_patients }}</strong> | 
+                        Doctors: <strong>{{ total_doctors }}</strong>
+                    </small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card">
+                <div class="card-body">
+                    <h6 class="card-title text-muted"><i class="bi bi-virus"></i> Diseases</h6>
+                    <h2 class="mb-0">{{ total_diseases }}</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card">
+                <div class="card-body">
+                    <h6 class="card-title text-muted"><i class="bi bi-clipboard-check"></i> Assessments</h6>
+                    <h2 class="mb-0">{{ total_assessments }}</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card">
+                <div class="card-body">
+                    <h6 class="card-title text-muted"><i class="bi bi-chat-dots"></i> Consultations</h6>
+                    <h2 class="mb-0">{{ total_consultations }}</h2>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <h5 class="fw-bold mb-3">Quick Actions</h5>
+            <a href="{% url 'admin_users' %}" class="btn btn-primary me-2">
+                <i class="bi bi-people"></i> Manage Users
+            </a>
+            <a href="{% url 'admin_diseases' %}" class="btn btn-success me-2">
+                <i class="bi bi-virus"></i> Manage Diseases
+            </a>
+            <a href="{% url 'admin_assessments' %}" class="btn btn-info me-2">
+                <i class="bi bi-clipboard-check"></i> View Assessments
+            </a>
+            <a href="{% url 'admin_consultations' %}" class="btn btn-warning me-2">
+                <i class="bi bi-chat-dots"></i> View Consultations
+            </a>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Recent Users -->
+        <div class="col-lg-6 mb-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="bi bi-clock-history"></i> Recent Users</h5>
+                </div>
+                <div class="card-body">
+                    {% if recent_users %}
+                        <div class="list-group">
+                            {% for user in recent_users %}
+                                <a href="{% url 'admin_user_detail' user.id %}" class="list-group-item list-group-item-action">
+                                    <div class="d-flex justify-content-between">
+                                        <div>
+                                            <h6 class="mb-1">{{ user.first_name }} {{ user.last_name }}</h6>
+                                            <small class="text-muted">{{ user.email }}</small>
+                                        </div>
+                                        <span class="badge bg-secondary">{{ user.get_role_display }}</span>
+                                    </div>
+                                </a>
+                            {% endfor %}
+                        </div>
+                        <a href="{% url 'admin_users' %}" class="btn btn-outline-primary btn-sm mt-3 w-100">
+                            View All Users
+                        </a>
+                    {% else %}
+                        <p class="text-muted">No recent users</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Assessments -->
+        <div class="col-lg-6 mb-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="bi bi-clipboard-check"></i> Recent Assessments</h5>
+                </div>
+                <div class="card-body">
+                    {% if recent_assessments %}
+                        <div class="list-group list-group-sm">
+                            {% for assessment in recent_assessments %}
+                                <div class="list-group-item">
+                                    <div class="d-flex justify-content-between">
+                                        <small>
+                                            <strong>{{ assessment.patient.first_name }}</strong><br>
+                                            {{ assessment.water_source.name }} - {{ assessment.created_at|date:"M d, Y" }}
+                                        </small>
+                                        <span class="badge badge-{{ assessment.risk_level|lower }}">{{ assessment.risk_level }}</span>
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        </div>
+                        <a href="{% url 'admin_assessments' %}" class="btn btn-outline-primary btn-sm mt-3 w-100">
+                            View All Assessments
+                        </a>
+                    {% else %}
+                        <p class="text-muted small">No recent assessments</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Recent Consultations -->
+        <div class="col-12 mb-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="bi bi-chat-dots"></i> Recent Consultations</h5>
+                </div>
+                <div class="card-body">
+                    {% if recent_consultations %}
+                        <div class="table-responsive">
+                            <table class="table table-sm table-hover">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Patient</th>
+                                        <th>Doctor</th>
+                                        <th>Requested</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for consultation in recent_consultations %}
+                                        <tr>
+                                            <td>{{ consultation.patient.first_name }} {{ consultation.patient.last_name }}</td>
+                                            <td>
+                                                {% if consultation.doctor %}
+                                                    Dr. {{ consultation.doctor.first_name }} {{ consultation.doctor.last_name }}
+                                                {% else %}
+                                                    <span class="text-muted">Unassigned</span>
+                                                {% endif %}
+                                            </td>
+                                            <td>{{ consultation.requested_at|date:"M d, Y" }}</td>
+                                            <td>
+                                                <span class="consultation-badge {{ consultation.status }}">
+                                                    {{ consultation.get_status_display }}
+                                                </span>
+                                            </td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                        <a href="{% url 'admin_consultations' %}" class="btn btn-outline-primary btn-sm mt-3 w-100">
+                            View All Consultations
+                        </a>
+                    {% else %}
+                        <p class="text-muted">No recent consultations</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Disease Map Section -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="bi bi-map"></i> Disease Outbreak Map</h5>
+                </div>
+                <div class="card-body text-center py-5">
+                    <i class="bi bi-map" style="font-size: 48px; color: #3498DB; margin-bottom: 15px;"></i>
+                    <p class="text-muted mb-3">Monitor disease outbreak locations and epidemiological trends system-wide</p>
+                    <a href="{% url 'disease_map' %}" class="btn btn-primary">
+                        <i class="bi bi-map"></i> View Interactive Map
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

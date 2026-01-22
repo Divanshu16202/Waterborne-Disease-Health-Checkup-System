@@ -1,0 +1,110 @@
+{% extends 'myapp/base.html' %}
+
+{% block title %}Patient Login - Water Disease Detection{% endblock %}
+
+{% block content %}
+<div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); min-height: 100vh; display: flex; align-items: center; padding: 20px 0;">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-md-6">
+                <div class="card shadow-lg" style="border: none; border-radius: 20px; overflow: hidden; box-shadow: 0 20px 60px rgba(0,0,0,0.3);">
+                    
+                    <!-- Header Section -->
+                    <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); padding: 40px 30px; text-align: center; color: white;">
+                        <div style="font-size: 48px; margin-bottom: 15px;">
+                            <i class="bi bi-person-heart"></i>
+                        </div>
+                        <h1 style="margin: 0 0 10px 0; font-size: 2rem; font-weight: bold;">Patient Portal</h1>
+                        <p style="margin: 0; font-size: 1.1rem; opacity: 0.95;">
+                            <i class="bi bi-shield-check"></i> Secure Access to Your Health
+                        </p>
+                    </div>
+
+                    <!-- Form Section -->
+                    <div class="card-body p-5">
+                        <p style="color: #666; margin-bottom: 30px; text-align: center; line-height: 1.6;">
+                            Log in to check your symptom assessments, consult with doctors, and track your health journey.
+                        </p>
+
+                        <form method="post" novalidate>
+                            {% csrf_token %}
+                            
+                            {% if messages %}
+                                <div class="mb-4">
+                                    {% for message in messages %}
+                                        <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert" style="border-left: 4px solid;">
+                                            <i class="bi bi-exclamation-circle-fill"></i> {{ message }}
+                                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                                        </div>
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                            
+                            <div class="mb-4">
+                                <label for="username" class="form-label fw-bold" style="color: #333;">Username</label>
+                                <div class="input-group" style="border-radius: 10px; overflow: hidden;">
+                                    <span class="input-group-text" style="background: #F5F5F5; border: 1px solid #DDD;"><i class="bi bi-person" style="color: #667eea;"></i></span>
+                                    <input 
+                                        type="text" 
+                                        class="form-control" 
+                                        id="username" 
+                                        name="username" 
+                                        placeholder="Enter your username"
+                                        required 
+                                        autofocus
+                                        style="border: 1px solid #DDD;"
+                                    >
+                                </div>
+                            </div>
+
+                            <div class="mb-4">
+                                <label for="password" class="form-label fw-bold" style="color: #333;">Password</label>
+                                <div class="input-group" style="border-radius: 10px; overflow: hidden;">
+                                    <span class="input-group-text" style="background: #F5F5F5; border: 1px solid #DDD;"><i class="bi bi-lock" style="color: #667eea;"></i></span>
+                                    <input 
+                                        type="password" 
+                                        class="form-control" 
+                                        id="password" 
+                                        name="password" 
+                                        placeholder="Enter your password"
+                                        required
+                                        style="border: 1px solid #DDD;"
+                                    >
+                                </div>
+                            </div>
+
+                            <button type="submit" class="btn w-100" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 12px; font-weight: bold; border: none; border-radius: 10px; font-size: 1.05rem; transition: all 0.3s;">
+                                <i class="bi bi-box-arrow-in-right"></i> Sign In as Patient
+                            </button>
+                        </form>
+
+                        <!-- Demo Credentials -->
+                        <div style="background: #F0F4FF; border-left: 4px solid #667eea; padding: 15px; border-radius: 8px; margin-top: 30px;">
+                            <h6 style="margin: 0 0 10px 0; font-weight: bold; color: #333;">
+                                <i class="bi bi-info-circle-fill" style="color: #667eea;"></i> Demo Credentials
+                            </h6>
+                            <p style="margin: 0; font-size: 0.95rem; color: #666;">
+                                <strong>Username:</strong> patient1
+                            </p>
+                            <p style="margin: 0; font-size: 0.95rem; color: #666;">
+                                <strong>Password:</strong> test@1234
+                            </p>
+                        </div>
+
+                        <!-- Footer Links -->
+                        <div style="text-align: center; margin-top: 30px; padding-top: 30px; border-top: 1px solid #EEE;">
+                            <p style="margin: 0 0 15px 0; color: #666;">
+                                Don't have an account? 
+                                <a href="{% url 'register' %}" class="fw-bold text-decoration-none" style="color: #667eea;">Create one now</a>
+                            </p>
+                            <p style="margin: 0; color: #999; font-size: 0.95rem;">
+                                <a href="{% url 'doctor_login' %}" class="text-decoration-none" style="color: #667eea;">Are you a doctor? Login here</a>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

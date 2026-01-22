@@ -1,0 +1,102 @@
+{% extends 'myapp/base.html' %}
+
+{% block title %}My Consultations - Water Disease Detection{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h1 class="display-6 fw-bold mb-0">
+                        <i class="bi bi-chat-dots"></i> My Consultations
+                    </h1>
+                </div>
+                <a href="{% url 'request_consultation' %}" class="btn btn-success">
+                    <i class="bi bi-plus-circle"></i> Request New Consultation
+                </a>
+            </div>
+        </div>
+    </div>
+
+    {% if consultations %}
+        <div class="row">
+            {% for consultation in consultations %}
+                <div class="col-lg-6 mb-4">
+                    <div class="card h-100 shadow-sm">
+                        <div class="card-header d-flex justify-content-between align-items-center">
+                            <h5 class="mb-0">
+                                {% if consultation.doctor %}
+                                    Dr. {{ consultation.doctor.first_name }} {{ consultation.doctor.last_name }}
+                                {% else %}
+                                    <span class="text-muted">Awaiting Doctor Assignment</span>
+                                {% endif %}
+                            </h5>
+                            <span class="consultation-badge {{ consultation.status }}">{{ consultation.get_status_display }}</span>
+                        </div>
+                        <div class="card-body">
+                            <p class="card-text">
+                                <strong><i class="bi bi-calendar"></i> Requested:</strong> {{ consultation.requested_at|date:"M d, Y @ g:i A" }}<br>
+                                <strong><i class="bi bi-triangle"></i> Priority:</strong> 
+                                <span class="badge" style="background-color: {% if consultation.priority == 'High' %}#E74C3C{% elif consultation.priority == 'Medium' %}#F39C12{% else %}#27AE60{% endif %}">
+                                    {{ consultation.priority }}
+                                </span>
+                            </p>
+
+                            {% if consultation.assessment %}
+                                <div class="alert alert-light mb-3">
+                                    <small>
+                                        <strong>Related Assessment:</strong> {{ consultation.assessment.created_at|date:"M d, Y" }}<br>
+                                        <strong>Risk Level:</strong> 
+                                        <span class="badge badge-{{ consultation.assessment.risk_level|lower }}">
+                                            {{ consultation.assessment.risk_level }}
+                                        </span>
+                                    </small>
+                                </div>
+                            {% endif %}
+
+                            {% if consultation.diagnosis %}
+                                <div class="mb-3">
+                                    <h6 class="text-muted">Diagnosis</h6>
+                                    <p class="small">{{ consultation.diagnosis }}</p>
+                                </div>
+                            {% endif %}
+
+                            {% if consultation.prescription %}
+                                <div class="mb-3">
+                                    <h6 class="text-muted">Prescription</h6>
+                                    <p class="small">{{ consultation.prescription }}</p>
+                                </div>
+                            {% endif %}
+
+                            {% if consultation.doctor_notes %}
+                                <div class="alert alert-light mb-3">
+                                    <h6 class="alert-heading text-muted">Doctor's Notes</h6>
+                                    <p class="small mb-0">{{ consultation.doctor_notes }}</p>
+                                </div>
+                            {% endif %}
+                        </div>
+                        <div class="card-footer bg-light">
+                            <small class="text-muted">
+                                {% if consultation.completed_at %}
+                                    <i class="bi bi-check-circle"></i> Completed: {{ consultation.completed_at|date:"M d, Y" }}
+                                {% else %}
+                                    <i class="bi bi-hourglass-split"></i> Still in progress
+                                {% endif %}
+                            </small>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="alert alert-info alert-lg" role="alert">
+            <h6 class="alert-heading"><i class="bi bi-info-circle"></i> No Consultations Yet</h6>
+            <p>You haven't requested any consultations yet. Request a consultation with a doctor to get professional medical advice.</p>
+            <a href="{% url 'request_consultation' %}" class="btn btn-sm btn-primary">
+                <i class="bi bi-plus-circle"></i> Request Consultation
+            </a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

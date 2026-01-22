@@ -1,0 +1,93 @@
+{% extends 'myapp/base.html' %}
+
+{% block title %}User Detail - Admin{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row mb-4">
+        <div class="col-12">
+            <a href="{% url 'admin_users' %}" class="btn btn-outline-secondary btn-sm mb-3">
+                <i class="bi bi-arrow-left"></i> Back
+            </a>
+            <h1 class="display-6 fw-bold">{{ user.first_name }} {{ user.last_name }}</h1>
+            <p class="text-muted">
+                <span class="badge bg-{{ user.role }}">{{ user.get_role_display }}</span>
+                {% if user.is_active %}
+                    <span class="badge bg-success">Active</span>
+                {% else %}
+                    <span class="badge bg-danger">Inactive</span>
+                {% endif %}
+            </p>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- User Information -->
+        <div class="col-lg-6 mb-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="bi bi-person-badge"></i> User Information</h5>
+                </div>
+                <div class="card-body">
+                    <p class="mb-2">
+                        <strong>Username:</strong> {{ user.username }}<br>
+                        <strong>Email:</strong> {{ user.email }}<br>
+                        <strong>Phone:</strong> {{ user.phone|default:"N/A" }}<br>
+                        <strong>Role:</strong> {{ user.get_role_display }}<br>
+                        <strong>Joined:</strong> {{ user.date_joined|date:"M d, Y @ g:i A" }}
+                    </p>
+                    {% if user.address %}
+                    <p class="mb-0">
+                        <strong>Address:</strong><br>
+                        {{ user.address }}
+                    </p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Statistics -->
+        <div class="col-lg-6 mb-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="bi bi-bar-chart"></i> Activity Statistics</h5>
+                </div>
+                <div class="card-body">
+                    {% if user.role == 'patient' %}
+                        <p class="mb-2">
+                            <strong><i class="bi bi-clipboard-check"></i> Assessments:</strong> {{ assessments }}<br>
+                            <strong><i class="bi bi-chat-dots"></i> Consultations:</strong> {{ consultations }}
+                        </p>
+                    {% elif user.role == 'doctor' %}
+                        <p class="mb-0">
+                            <strong><i class="bi bi-chat-dots"></i> Consultations:</strong> {{ consultations }}
+                        </p>
+                    {% else %}
+                        <p class="text-muted mb-0">Admin user - No specific metrics</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Doctor-Specific Info -->
+    {% if user.role == 'doctor' %}
+    <div class="row mb-4">
+        <div class="col-lg-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="bi bi-hospital"></i> Doctor Information</h5>
+                </div>
+                <div class="card-body">
+                    <p class="mb-2">
+                        <strong>Specialization:</strong> {{ user.specialization|default:"N/A" }}<br>
+                        <strong>License Number:</strong> {{ user.license_number|default:"N/A" }}<br>
+                        <strong>Verified:</strong> {% if user.is_verified %}<span class="badge bg-success">Yes</span>{% else %}<span class="badge bg-warning">No</span>{% endif %}
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

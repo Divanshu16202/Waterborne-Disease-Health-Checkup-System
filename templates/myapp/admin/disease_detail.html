@@ -1,0 +1,89 @@
+{% extends 'myapp/base.html' %}
+
+{% block title %}Disease Detail - Admin{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row mb-4">
+        <div class="col-12">
+            <a href="{% url 'admin_diseases' %}" class="btn btn-outline-secondary btn-sm mb-3">
+                <i class="bi bi-arrow-left"></i> Back
+            </a>
+            <h1 class="display-6 fw-bold">{{ disease.name }}</h1>
+            <p class="text-muted">
+                <span class="badge badge-{{ disease.severity|lower }}">{{ disease.severity }} Severity</span>
+            </p>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-8 mb-4">
+            <!-- Description -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="bi bi-info-circle"></i> Description</h5>
+                </div>
+                <div class="card-body lh-lg">
+                    {{ disease.description }}
+                </div>
+            </div>
+
+            <!-- Symptoms -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="bi bi-thermometer"></i> Symptoms</h5>
+                </div>
+                <div class="card-body lh-lg">
+                    {{ disease.symptoms }}
+                </div>
+            </div>
+
+            <!-- Prevention -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="bi bi-shield-check"></i> Prevention</h5>
+                </div>
+                <div class="card-body lh-lg">
+                    {{ disease.prevention }}
+                </div>
+            </div>
+
+            <!-- Treatment -->
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="bi bi-capsule"></i> Treatment</h5>
+                </div>
+                <div class="card-body lh-lg">
+                    {{ disease.treatment }}
+                </div>
+            </div>
+        </div>
+
+        <!-- Sidebar Info -->
+        <div class="col-lg-4">
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="bi bi-bar-chart"></i> Statistics</h5>
+                </div>
+                <div class="card-body">
+                    <p class="mb-2">
+                        <strong><i class="bi bi-virus"></i> Disease Name:</strong> {{ disease.name }}<br>
+                        <strong><i class="bi bi-shield"></i> Severity:</strong> <span class="badge badge-{{ disease.severity|lower }}">{{ disease.severity }}</span><br>
+                        <strong><i class="bi bi-clipboard-check"></i> Related Assessments:</strong> {{ related_assessments }}
+                    </p>
+                </div>
+            </div>
+
+            <!-- Transmission -->
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="bi bi-arrow-left-right"></i> Transmission</h5>
+                </div>
+                <div class="card-body lh-lg small">
+                    {{ disease.transmission }}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

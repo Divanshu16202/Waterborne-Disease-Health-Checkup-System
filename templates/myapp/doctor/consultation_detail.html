@@ -1,0 +1,170 @@
+{% extends 'myapp/base.html' %}
+
+{% block title %}Consultation Detail - Doctor Portal{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row mb-4">
+        <div class="col-12">
+            <a href="{% url 'doctor_consultations' %}" class="btn btn-outline-secondary btn-sm mb-3">
+                <i class="bi bi-arrow-left"></i> Back to Consultations
+            </a>
+            <h1 class="display-6 fw-bold">
+                <i class="bi bi-chat-dots"></i> {{ consultation.patient.first_name }} {{ consultation.patient.last_name }}
+            </h1>
+            <p class="text-muted">Consultation ID: {{ consultation.id }} | Status: <span class="consultation-badge {{ consultation.status }}">{{ consultation.get_status_display }}</span></p>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Patient Info & Assessment -->
+        <div class="col-lg-4 mb-4">
+            <!-- Patient Details -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="bi bi-person-badge"></i> Patient Information</h5>
+                </div>
+                <div class="card-body">
+                    <p class="mb-2">
+                        <strong>Name:</strong> {{ consultation.patient.first_name }} {{ consultation.patient.last_name }}<br>
+                        <strong>Email:</strong> {{ consultation.patient.email }}<br>
+                        <strong>Phone:</strong> {{ consultation.patient.phone|default:"N/A" }}<br>
+                        <strong>Member Since:</strong> {{ consultation.patient.date_joined|date:"M d, Y" }}
+                    </p>
+                </div>
+            </div>
+
+            <!-- Assessment Details -->
+            {% if consultation.assessment %}
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="bi bi-clipboard"></i> Assessment Details</h5>
+                </div>
+                <div class="card-body">
+                    <p class="mb-2">
+                        <strong>Date:</strong> {{ consultation.assessment.created_at|date:"M d, Y @ g:i A" }}<br>
+                        <strong>Risk Level:</strong> <span class="badge badge-{{ consultation.assessment.risk_level|lower }}">{{ consultation.assessment.risk_level }}</span><br>
+                        <strong>Water Source:</strong> {{ consultation.assessment.water_source.name }}<br>
+                        <strong>Duration:</strong> {{ consultation.assessment.duration_days }} days
+                    </p>
+                    
+                    {% if consultation.assessment.temperature %}
+                    <p class="mb-2">
+                        <strong>Temperature:</strong> {{ consultation.assessment.temperature }}°C
+                    </p>
+                    {% endif %}
+
+                    <h6 class="text-muted mt-3 mb-2">Reported Symptoms</h6>
+                    <div>
+                        {% for symptom in consultation.assessment.symptoms.split ',' %}
+                            <span class="badge bg-light text-dark me-1 mb-1">
+                                {{ symptom|upper|replace:'_':' ' }}
+                            </span>
+                        {% endfor %}
+                    </div>
+
+                    {% if consultation.assessment.suspected_diseases.all %}
+                    <h6 class="text-muted mt-3 mb-2">Suspected Diseases</h6>
+                    <div>
+                        {% for disease in consultation.assessment.suspected_diseases.all %}
+                            <span class="badge bg-light text-dark me-1 mb-1">{{ disease.name }}</span>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Consultation Timeline -->
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="bi bi-clock-history"></i> Timeline</h5>
+                </div>
+                <div class="card-body small">
+                    <p class="mb-1"><strong>Requested:</strong> {{ consultation.requested_at|date:"M d, Y @ g:i A" }}</p>
+                    {% if consultation.completed_at %}
+                    <p class="mb-0"><strong>Completed:</strong> {{ consultation.completed_at|date:"M d, Y @ g:i A" }}</p>
+                    {% else %}
+                    <p class="mb-0 text-muted">Pending completion...</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Response Form -->
+        <div class="col-lg-8">
+            <div class="card shadow-lg">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="bi bi-pencil-square"></i> Doctor's Response</h5>
+                </div>
+                <div class="card-body p-4">
+                    <form method="post" novalidate>
+                        {% csrf_token %}
+
+                        {% if form.non_field_errors %}
+                            <div class="alert alert-danger">
+                                {% for error in form.non_field_errors %}
+                                    <p>{{ error }}</p>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+
+                        <!-- Diagnosis -->
+                        <div class="mb-3">
+                            <label for="{{ form.diagnosis.id_for_label }}" class="form-label fw-bold">
+                                <i class="bi bi-stethoscope"></i> Diagnosis
+                            </label>
+                            {{ form.diagnosis }}
+                            <small class="text-muted">Your medical diagnosis based on the assessment</small>
+                            {% if form.diagnosis.errors %}
+                                <div class="text-danger mt-1">{{ form.diagnosis.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Doctor Notes -->
+                        <div class="mb-3">
+                            <label for="{{ form.doctor_notes.id_for_label }}" class="form-label fw-bold">
+                                <i class="bi bi-chat-dots"></i> Doctor's Notes
+                            </label>
+                            {{ form.doctor_notes }}
+                            <small class="text-muted">Observations and clinical notes</small>
+                            {% if form.doctor_notes.errors %}
+                                <div class="text-danger mt-1">{{ form.doctor_notes.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Prescription -->
+                        <div class="mb-3">
+                            <label for="{{ form.prescription.id_for_label }}" class="form-label fw-bold">
+                                <i class="bi bi-capsule"></i> Prescription & Treatment
+                            </label>
+                            {{ form.prescription }}
+                            <small class="text-muted">Medications, dosage, and treatment recommendations</small>
+                            {% if form.prescription.errors %}
+                                <div class="text-danger mt-1">{{ form.prescription.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Status -->
+                        <div class="mb-4">
+                            <label for="{{ form.status.id_for_label }}" class="form-label fw-bold">
+                                <i class="bi bi-toggle-on"></i> Consultation Status
+                            </label>
+                            {{ form.status }}
+                            {% if form.status.errors %}
+                                <div class="text-danger mt-1">{{ form.status.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-success btn-lg fw-bold">
+                                <i class="bi bi-check-circle"></i> Save Response & Update Status
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

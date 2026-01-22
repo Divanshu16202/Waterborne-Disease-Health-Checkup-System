@@ -1,0 +1,185 @@
+{% extends 'myapp/base.html' %}
+
+{% block title %}Doctor Dashboard - Water Disease Detection{% endblock %}
+
+{% block content %}
+<!-- Header Section with Gradient -->
+<div style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); color: white; padding: 40px 0; margin-bottom: 40px;">
+    <div class="container-fluid">
+        <div class="row">
+            <div class="col-12">
+                <h1 class="display-5 fw-bold mb-2">
+                    <i class="bi bi-hospital"></i> Your Consultation Dashboard
+                </h1>
+                <p class="lead mb-0">Welcome, Dr. {{ user.first_name|default:user.username }}! Manage patient consultations and care</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container-fluid px-4">
+    <!-- Statistics Cards -->
+    <div class="row mb-4">
+        <div class="col-md-3 mb-3">
+            <div class="card h-100" style="border: none; box-shadow: 0 4px 12px rgba(0,0,0,0.1); border-left: 4px solid #E74C3C;">
+                <div class="card-body py-4">
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <div>
+                            <h6 class="card-title text-muted mb-2"><i class="bi bi-hourglass-split"></i> Pending Cases</h6>
+                            <h2 class="mb-2" style="color: #E74C3C;">{{ pending_consultations|length }}</h2>
+                            <small class="text-muted">Awaiting your response</small>
+                        </div>
+                        <div style="font-size: 40px; color: #E74C3C; opacity: 0.2;">
+                            <i class="bi bi-hourglass-split"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card h-100" style="border: none; box-shadow: 0 4px 12px rgba(0,0,0,0.1); border-left: 4px solid #27AE60;">
+                <div class="card-body py-4">
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <div>
+                            <h6 class="card-title text-muted mb-2"><i class="bi bi-check-circle"></i> Completed</h6>
+                            <h2 class="mb-2" style="color: #27AE60;">{{ completed_consultations }}</h2>
+                            <small class="text-muted">Successfully handled</small>
+                        </div>
+                        <div style="font-size: 40px; color: #27AE60; opacity: 0.2;">
+                            <i class="bi bi-check-circle"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card h-100" style="border: none; box-shadow: 0 4px 12px rgba(0,0,0,0.1); border-left: 4px solid #3498DB;">
+                <div class="card-body py-4">
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <div>
+                            <h6 class="card-title text-muted mb-2"><i class="bi bi-people"></i> Patients</h6>
+                            <h2 class="mb-2" style="color: #3498DB;">{{ total_patients }}</h2>
+                            <small class="text-muted">Total under your care</small>
+                        </div>
+                        <div style="font-size: 40px; color: #3498DB; opacity: 0.2;">
+                            <i class="bi bi-people"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card h-100" style="border: none; box-shadow: 0 4px 12px rgba(0,0,0,0.1); border-left: 4px solid #F39C12;">
+                <div class="card-body py-4">
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <div>
+                            <h6 class="card-title text-muted mb-2"><i class="bi bi-percent"></i> Success Rate</h6>
+                            <h2 class="mb-2" style="color: #F39C12;">
+                                {% if success_rate %}
+                                    {{ success_rate }}%
+                                {% else %}
+                                    N/A
+
+                        {% endif %}
+                    </h2>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <h5 class="fw-bold mb-3">Quick Actions</h5>
+            <a href="{% url 'doctor_consultations' %}" class="btn btn-primary me-2">
+                <i class="bi bi-list-check"></i> View All Consultations
+            </a>
+            <a href="{% url 'doctor_patients' %}" class="btn btn-success me-2">
+                <i class="bi bi-people"></i> My Patients
+            </a>
+        </div>
+    </div>
+
+    <!-- Pending Consultations -->
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="bi bi-hourglass-split"></i> Pending Consultations</h5>
+                </div>
+                <div class="card-body">
+                    {% if pending_consultations %}
+                        <div class="list-group">
+                            {% for consultation in pending_consultations|slice:":5" %}
+                                <a href="{% url 'doctor_consultation_detail' consultation.id %}" class="list-group-item list-group-item-action">
+                                    <div class="d-flex justify-content-between">
+                                        <div>
+                                            <h6 class="mb-1">{{ consultation.patient.first_name }} {{ consultation.patient.last_name }}</h6>
+                                            <small class="text-muted">Requested: {{ consultation.requested_at|date:"M d, Y @ g:i A" }}</small>
+                                        </div>
+                                        <span class="consultation-badge {{ consultation.status }}">{{ consultation.get_status_display }}</span>
+                                    </div>
+                                    {% if consultation.assessment %}
+                                        <small class="text-muted mt-2 d-block">
+                                            Risk: <span class="badge badge-{{ consultation.assessment.risk_level|lower }}">{{ consultation.assessment.risk_level }}</span>
+                                        </small>
+                                    {% endif %}
+                                </a>
+                            {% endfor %}
+                        </div>
+                        <a href="{% url 'doctor_consultations' %}" class="btn btn-outline-primary btn-sm mt-3 w-100">
+                            View All Pending Cases
+                        </a>
+                    {% else %}
+                        <p class="text-muted">No pending consultations. Great job!</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Activity -->
+        <div class="col-lg-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="bi bi-clock-history"></i> Recent Activity</h5>
+                </div>
+                <div class="card-body">
+                    {% if recent_activity %}
+                        <div class="list-group list-group-sm">
+                            {% for activity in recent_activity %}
+                                <div class="list-group-item">
+                                    <small>
+                                        <strong>{{ activity.display_type }}</strong><br>
+                                        {{ activity.description }}<br>
+                                        <span class="text-muted">{{ activity.created_at|timesince }} ago</span>
+                                    </small>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <p class="text-muted small">No recent activity</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Disease Map Section -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="bi bi-map"></i> Disease Outbreak Map</h5>
+                </div>
+                <div class="card-body text-center py-5">
+                    <i class="bi bi-map" style="font-size: 48px; color: #3498DB; margin-bottom: 15px;"></i>
+                    <p class="text-muted mb-3">View disease outbreak locations and epidemiological trends in your region</p>
+                    <a href="{% url 'disease_map' %}" class="btn btn-primary">
+                        <i class="bi bi-map"></i> View Interactive Map
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

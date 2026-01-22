@@ -1,0 +1,244 @@
+{% extends 'myapp/base.html' %}
+
+{% block title %}Home - Water Disease Detection System{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Hero Section -->
+    <div class="row align-items-center py-5" style="background: linear-gradient(135deg, #2C3E50 0%, #3498DB 100%); color: white; border-radius: 10px; margin-bottom: 40px;">
+        <div class="col-md-6">
+            <h1 class="display-3 fw-bold mb-4">
+                <i class="bi bi-droplet"></i> Water-Borne Disease Detection
+            </h1>
+            <p class="lead mb-4" style="font-size: 1.2rem; line-height: 1.8;">
+                Protect your health and your community! Our comprehensive platform helps you detect, assess, and manage water-borne diseases. 
+                Connect with verified doctors, track your health status in real-time, and get expert medical advice from certified professionals 
+                who understand water-related health risks.
+            </p>
+            <p class="mb-4" style="font-size: 1.1rem; opacity: 0.9;">
+                <i class="bi bi-check-circle"></i> Early Detection &nbsp;|&nbsp;
+                <i class="bi bi-check-circle"></i> Expert Care &nbsp;|&nbsp;
+                <i class="bi bi-check-circle"></i> Community Safety
+            </p>
+            <div>
+                {% if user.is_authenticated %}
+                    {% if user.role == 'patient' %}
+                        <a href="{% url 'symptom_checker' %}" class="btn btn-warning btn-lg me-3">
+                            <i class="bi bi-stethoscope"></i> Start Health Assessment
+                        </a>
+                    {% elif user.role == 'doctor' %}
+                        <a href="{% url 'doctor_dashboard' %}" class="btn btn-warning btn-lg me-3">
+                            <i class="bi bi-hospital"></i> Go to Dashboard
+                        </a>
+                    {% elif user.role == 'admin' %}
+                        <a href="{% url 'admin_dashboard' %}" class="btn btn-warning btn-lg me-3">
+                            <i class="bi bi-gear"></i> Admin Panel
+                        </a>
+                    {% endif %}
+                {% else %}
+                    <a href="{% url 'register' %}" class="btn btn-warning btn-lg me-3">
+                        <i class="bi bi-person-plus"></i> Create Account
+                    </a>
+                    <a href="{% url 'login' %}" class="btn btn-outline-light btn-lg">
+                        <i class="bi bi-box-arrow-in-right"></i> Sign In
+                    </a>
+                {% endif %}
+            </div>
+        </div>
+        <div class="col-md-6 text-center">
+            <i class="bi bi-shield-check" style="font-size: 150px; opacity: 0.3;"></i>
+        </div>
+    </div>
+
+    <!-- Statistics -->
+    <div class="row mb-5">
+        <div class="col-md-4">
+            <div class="stat-box" style="background: white; border-radius: 10px; padding: 30px; text-align: center; box-shadow: 0 4px 12px rgba(0,0,0,0.1); border-left: 4px solid #3498DB;">
+                <h3 style="color: #3498DB; font-size: 2.5rem; margin-bottom: 10px;">{{ total_diseases }}</h3>
+                <p style="color: #666; margin: 0;"><i class="bi bi-virus"></i> Diseases Tracked</p>
+                <small style="color: #999;">Comprehensive disease database</small>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="stat-box" style="background: white; border-radius: 10px; padding: 30px; text-align: center; box-shadow: 0 4px 12px rgba(0,0,0,0.1); border-left: 4px solid #27AE60;">
+                <h3 style="color: #27AE60; font-size: 2.5rem; margin-bottom: 10px;">{{ recent_assessments }}</h3>
+                <p style="color: #666; margin: 0;"><i class="bi bi-check-circle"></i> Assessments Completed</p>
+                <small style="color: #999;">Helping people get better</small>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="stat-box" style="background: white; border-radius: 10px; padding: 30px; text-align: center; box-shadow: 0 4px 12px rgba(0,0,0,0.1); border-left: 4px solid #E74C3C;">
+                <h3 style="color: #E74C3C; font-size: 2.5rem; margin-bottom: 10px;">24/7</h3>
+                <p style="color: #666; margin: 0;"><i class="bi bi-clock"></i> Always Available</p>
+                <small style="color: #999;">Round-the-clock support</small>
+            </div>
+        </div>
+    </div>
+
+    <!-- Introduction Section -->
+    <div class="row mb-5">
+        <div class="col-12">
+            <div style="background: #F8F9FA; border-radius: 10px; padding: 40px; border-left: 5px solid #3498DB;">
+                <h2 class="fw-bold mb-3">Why Choose Our Platform?</h2>
+                <p style="font-size: 1.1rem; line-height: 1.8; color: #555;">
+                    Water-borne diseases remain a significant health threat in many communities. Our platform combines advanced technology 
+                    with medical expertise to help you understand your health risks, seek professional help faster, and contribute to disease 
+                    surveillance efforts in your area. Whether you're concerned about your symptoms, want expert medical advice, or wish to 
+                    report disease cases in your community, we're here to help.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Features Section -->
+    <div class="row mb-5">
+        <h2 class="mb-4 text-center fw-bold" style="font-size: 2.5rem;">Our Key Features</h2>
+        
+        <div class="col-md-4 mb-4">
+            <div class="card h-100" style="border: none; box-shadow: 0 4px 12px rgba(0,0,0,0.1); transition: all 0.3s; border-top: 4px solid #3498DB;">
+                <div class="card-body text-center py-5">
+                    <i class="bi bi-clipboard-check" style="font-size: 48px; color: #3498DB; display: block; margin-bottom: 15px;"></i>
+                    <h5 class="card-title fw-bold">Smart Symptom Assessment</h5>
+                    <p class="card-text" style="color: #666; line-height: 1.6;">
+                        Our advanced AI-powered symptom checker analyzes your symptoms and water source information 
+                        to predict potential water-borne diseases with high accuracy. Get instant health insights.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4 mb-4">
+            <div class="card h-100" style="border: none; box-shadow: 0 4px 12px rgba(0,0,0,0.1); transition: all 0.3s; border-top: 4px solid #27AE60;">
+                <div class="card-body text-center py-5">
+                    <i class="bi bi-chat-dots" style="font-size: 48px; color: #27AE60; display: block; margin-bottom: 15px;"></i>
+                    <h5 class="card-title fw-bold">Expert Doctor Consultation</h5>
+                    <p class="card-text" style="color: #666; line-height: 1.6;">
+                        Connect with verified and experienced doctors who can review your assessments, answer your questions, 
+                        and provide professional medical guidance tailored to your condition.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4 mb-4">
+            <div class="card h-100" style="border: none; box-shadow: 0 4px 12px rgba(0,0,0,0.1); transition: all 0.3s; border-top: 4px solid #E74C3C;">
+                <div class="card-body text-center py-5">
+                    <i class="bi bi-map" style="font-size: 48px; color: #E74C3C; display: block; margin-bottom: 15px;"></i>
+                    <h5 class="card-title fw-bold">Interactive Disease Map</h5>
+                    <p class="card-text" style="color: #666; line-height: 1.6;">
+                        View real-time disease outbreaks in your area, report cases, and help build community health intelligence. 
+                        Your contribution helps protect your neighborhood.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Call to Action Section -->
+    <div class="row mb-5" style="background: linear-gradient(135deg, #F39C12 0%, #E74C3C 100%); border-radius: 10px; padding: 40px; color: white;">
+        <div class="col-md-8">
+            <h3 class="fw-bold mb-3">Help Combat Water-Borne Diseases</h3>
+            <p class="lead mb-0">
+                Your information helps us create an accurate disease map and alert communities about 
+                potential outbreaks. Report disease cases in your area today!
+            </p>
+        </div>
+        <div class="col-md-4 text-end d-flex align-items-center justify-content-end">
+            <a href="{% url 'disease_map' %}" class="btn btn-light btn-lg">
+                <i class="bi bi-map"></i> View Disease Map
+            </a>
+        </div>
+    </div>
+
+    <!-- Diseases Carousel -->
+    <div class="row mb-5">
+        <h2 class="mb-4 text-center fw-bold">Common Water-Borne Diseases</h2>
+        <div class="col-12">
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <div class="card disease-card h-100">
+                        <div class="card-body">
+                            <h5 class="card-title"><i class="bi bi-exclamation-circle"></i> Cholera</h5>
+                            <p class="card-text text-muted">Severe diarrhea and vomiting caused by contaminated water</p>
+                            <span class="badge badge-danger">High Risk</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <div class="card disease-card h-100">
+                        <div class="card-body">
+                            <h5 class="card-title"><i class="bi bi-exclamation-circle"></i> Typhoid</h5>
+                            <p class="card-text text-muted">Fever and abdominal pain from contaminated food/water</p>
+                            <span class="badge badge-warning">Medium Risk</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <div class="card disease-card h-100">
+                        <div class="card-body">
+                            <h5 class="card-title"><i class="bi bi-exclamation-circle"></i> Hepatitis A</h5>
+                            <p class="card-text text-muted">Liver inflammation from infected water sources</p>
+                            <span class="badge badge-warning">Medium Risk</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <div class="card disease-card h-100">
+                        <div class="card-body">
+                            <h5 class="card-title"><i class="bi bi-exclamation-circle"></i> Dysentery</h5>
+                            <p class="card-text text-muted">Severe diarrhea with blood caused by bacteria</p>
+                            <span class="badge badge-danger">High Risk</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- How It Works -->
+    <div class="row mb-5 py-5" style="background: #F8F9FA; border-radius: 10px;">
+        <h2 class="mb-4 text-center fw-bold">How It Works</h2>
+        <div class="col-md-3 text-center mb-4">
+            <div style="font-size: 48px; color: #3498DB; margin-bottom: 15px;">
+                <i class="bi bi-1-circle-fill"></i>
+            </div>
+            <h5>Register Account</h5>
+            <p>Create your account as a Patient, Doctor, or Admin</p>
+        </div>
+        <div class="col-md-3 text-center mb-4">
+            <div style="font-size: 48px; color: #3498DB; margin-bottom: 15px;">
+                <i class="bi bi-2-circle-fill"></i>
+            </div>
+            <h5>Take Assessment</h5>
+            <p>Complete a symptom checker assessment</p>
+        </div>
+        <div class="col-md-3 text-center mb-4">
+            <div style="font-size: 48px; color: #3498DB; margin-bottom: 15px;">
+                <i class="bi bi-3-circle-fill"></i>
+            </div>
+            <h5>Get Results</h5>
+            <p>Receive risk assessment and recommendations</p>
+        </div>
+        <div class="col-md-3 text-center mb-4">
+            <div style="font-size: 48px; color: #3498DB; margin-bottom: 15px;">
+                <i class="bi bi-4-circle-fill"></i>
+            </div>
+            <h5>Consult Doctor</h5>
+            <p>Request professional medical consultation</p>
+        </div>
+    </div>
+
+    <!-- CTA Section -->
+    <div class="row py-5 text-center" style="background: linear-gradient(135deg, #2C3E50 0%, #3498DB 100%); color: white; border-radius: 10px;">
+        <div class="col-12">
+            <h2 class="fw-bold mb-4">Ready to Check Your Health?</h2>
+            <p class="lead mb-4">Take action now and get a comprehensive assessment of your health status.</p>
+            {% if not user.is_authenticated %}
+                <a href="{% url 'register' %}" class="btn btn-warning btn-lg">
+                    <i class="bi bi-person-plus"></i> Get Started Today
+                </a>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

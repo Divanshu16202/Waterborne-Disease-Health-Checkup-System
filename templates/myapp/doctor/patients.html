@@ -1,0 +1,63 @@
+{% extends 'myapp/base.html' %}
+
+{% block title %}My Patients - Doctor Portal{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row mb-4">
+        <div class="col-12">
+            <h1 class="display-6 fw-bold">
+                <i class="bi bi-people"></i> My Patients
+            </h1>
+            <p class="text-muted">Total Patients: <strong>{{ patients|length }}</strong></p>
+        </div>
+    </div>
+
+    {% if patients %}
+        <div class="table-responsive">
+            <table class="table table-hover table-striped">
+                <thead class="table-light">
+                    <tr>
+                        <th>Patient Name</th>
+                        <th>Email</th>
+                        <th>Phone</th>
+                        <th>Consultations</th>
+                        <th>Member Since</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for patient in patients %}
+                        <tr>
+                            <td>
+                                <strong>{{ patient.first_name }} {{ patient.last_name }}</strong>
+                            </td>
+                            <td>{{ patient.email }}</td>
+                            <td>{{ patient.phone|default:"N/A" }}</td>
+                            <td>
+                                {% with consultations_count=patient.consultations.filter|length %}
+                                    <span class="badge bg-primary">{{ consultations_count }}</span>
+                                {% endwith %}
+                            </td>
+                            <td>{{ patient.date_joined|date:"M d, Y" }}</td>
+                            <td>
+                                <a href="{% url 'doctor_consultations' %}" class="btn btn-sm btn-outline-primary">
+                                    <i class="bi bi-eye"></i> View Consultations
+                                </a>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="alert alert-info alert-lg" role="alert">
+            <h6 class="alert-heading"><i class="bi bi-info-circle"></i> No Patients Yet</h6>
+            <p>You haven't been assigned any patients yet. Check back for new consultation requests.</p>
+            <a href="{% url 'doctor_dashboard' %}" class="btn btn-sm btn-primary">
+                <i class="bi bi-arrow-left"></i> Back to Dashboard
+            </a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

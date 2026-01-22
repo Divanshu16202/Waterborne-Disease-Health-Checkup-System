@@ -1,0 +1,229 @@
+{% extends 'myapp/base.html' %}
+
+{% block title %}Patient Dashboard - Water Disease Detection{% endblock %}
+
+{% block content %}
+<!-- Header Section with Gradient -->
+<div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 40px 0; margin-bottom: 40px;">
+    <div class="container-fluid">
+        <div class="row">
+            <div class="col-12">
+                <h1 class="display-5 fw-bold mb-2">
+                    <i class="bi bi-person-badge"></i> Your Health Dashboard
+                </h1>
+                <p class="lead mb-0">Welcome, <strong>{{ user.first_name|default:user.username }}</strong>! Track your health journey and consultations</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container-fluid px-4">
+    <!-- Statistics Cards -->
+    <div class="row mb-4">
+        <div class="col-md-4 mb-3">
+            <div class="card h-100" style="border: none; box-shadow: 0 4px 12px rgba(0,0,0,0.1); border-left: 4px solid #667eea;">
+                <div class="card-body py-4">
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <div>
+                            <h6 class="card-title text-muted mb-2"><i class="bi bi-clipboard-check"></i> Total Assessments</h6>
+                            <h2 class="mb-2" style="color: #667eea;">{{ total_assessments }}</h2>
+                            <small class="text-muted">Health evaluations completed</small>
+                        </div>
+                        <div style="font-size: 40px; color: #667eea; opacity: 0.2;">
+                            <i class="bi bi-clipboard-check"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 mb-3">
+            <div class="card h-100" style="border: none; box-shadow: 0 4px 12px rgba(0,0,0,0.1); border-left: 4px solid #f5576c;">
+                <div class="card-body py-4">
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <div>
+                            <h6 class="card-title text-muted mb-2"><i class="bi bi-hourglass-split"></i> Pending Consultations</h6>
+                            <h2 class="mb-2" style="color: #f5576c;">{{ pending_consultations }}</h2>
+                            <small class="text-muted">Awaiting doctor response</small>
+                        </div>
+                        <div style="font-size: 40px; color: #f5576c; opacity: 0.2;">
+                            <i class="bi bi-hourglass-split"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 mb-3">
+            <div class="card h-100" style="border: none; box-shadow: 0 4px 12px rgba(0,0,0,0.1); border-left: 4px solid #27AE60;">
+                <div class="card-body py-4">
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <div>
+                            <h6 class="card-title text-muted mb-2"><i class="bi bi-person-vcard"></i> Profile Status</h6>
+                            <h5 class="mb-2">
+                                {% if patient_profile.age %}
+                                    <span class="badge bg-success" style="padding: 8px 12px; font-size: 0.9rem;">Complete</span>
+                                {% else %}
+                                    <span class="badge bg-warning" style="padding: 8px 12px; font-size: 0.9rem;">Incomplete</span>
+                                {% endif %}
+                            </h5>
+                            <small class="text-muted">Health profile information</small>
+                        </div>
+                        <div style="font-size: 40px; color: #27AE60; opacity: 0.2;">
+                            <i class="bi bi-person-vcard"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Actions Section -->
+    <div class="row mb-5">
+        <div class="col-12">
+            <h5 class="fw-bold mb-4 d-flex align-items-center">
+                <i class="bi bi-lightning-fill" style="color: #FFA500; margin-right: 10px;"></i> Quick Actions
+            </h5>
+            <div class="row">
+                <div class="col-md-3 mb-3">
+                    <a href="{% url 'symptom_checker' %}" class="card text-decoration-none h-100" style="border: none; box-shadow: 0 4px 12px rgba(0,0,0,0.1); transition: all 0.3s; border-top: 4px solid #667eea;">
+                        <div class="card-body text-center py-4">
+                            <i class="bi bi-stethoscope" style="font-size: 40px; color: #667eea; margin-bottom: 10px; display: block;"></i>
+                            <h6 class="card-title fw-bold text-dark">New Assessment</h6>
+                            <small class="text-muted">Check your symptoms</small>
+                        </div>
+                    </a>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <a href="{% url 'request_consultation' %}" class="card text-decoration-none h-100" style="border: none; box-shadow: 0 4px 12px rgba(0,0,0,0.1); transition: all 0.3s; border-top: 4px solid #27AE60;">
+                        <div class="card-body text-center py-4">
+                            <i class="bi bi-chat-dots" style="font-size: 40px; color: #27AE60; margin-bottom: 10px; display: block;"></i>
+                            <h6 class="card-title fw-bold text-dark">Request Consultation</h6>
+                            <small class="text-muted">Chat with a doctor</small>
+                        </div>
+                    </a>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <a href="{% url 'patient_profile' %}" class="card text-decoration-none h-100" style="border: none; box-shadow: 0 4px 12px rgba(0,0,0,0.1); transition: all 0.3s; border-top: 4px solid #3498DB;">
+                        <div class="card-body text-center py-4">
+                            <i class="bi bi-pencil-square" style="font-size: 40px; color: #3498DB; margin-bottom: 10px; display: block;"></i>
+                            <h6 class="card-title fw-bold text-dark">Update Profile</h6>
+                            <small class="text-muted">Edit your information</small>
+                        </div>
+                    </a>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <a href="{% url 'patient_assessments' %}" class="card text-decoration-none h-100" style="border: none; box-shadow: 0 4px 12px rgba(0,0,0,0.1); transition: all 0.3s; border-top: 4px solid #f5576c;">
+                        <div class="card-body text-center py-4">
+                            <i class="bi bi-list-check" style="font-size: 40px; color: #f5576c; margin-bottom: 10px; display: block;"></i>
+                            <h6 class="card-title fw-bold text-dark">View All Assessments</h6>
+                            <small class="text-muted">See your history</small>
+                        </div>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Recent Assessments -->
+        <div class="col-lg-6 mb-4">
+            <div class="card h-100" style="border: none; box-shadow: 0 4px 12px rgba(0,0,0,0.1);">
+                <div class="card-header" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border: none; padding: 20px;">
+                    <h5 class="mb-0"><i class="bi bi-clock-history"></i> Recent Assessments</h5>
+                </div>
+                <div class="card-body">
+                    {% if recent_assessments %}
+                        <div class="list-group">
+                            {% for assessment in recent_assessments %}
+                                <a href="{% url 'assessment_result' assessment.id %}" class="list-group-item list-group-item-action" style="border-left: 4px solid #667eea; margin-bottom: 10px;">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <h6 class="mb-1 fw-bold">{{ assessment.water_source.name }}</h6>
+                                            <small class="text-muted">
+                                                <i class="bi bi-calendar"></i> {{ assessment.created_at|date:"M d, Y" }}
+                                            </small>
+                                        </div>
+                                        <span class="badge badge-{{ assessment.risk_level|lower }}">{{ assessment.risk_level }}</span>
+                                    </div>
+                                </a>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <div style="text-align: center; padding: 30px;">
+                            <i class="bi bi-inbox" style="font-size: 40px; color: #CCC; display: block; margin-bottom: 15px;"></i>
+                            <p class="text-muted mb-2">No assessments yet.</p>
+                            <a href="{% url 'symptom_checker' %}" class="btn btn-sm btn-primary">Create your first assessment</a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Consultations -->
+        <div class="col-lg-6 mb-4">
+            <div class="card h-100" style="border: none; box-shadow: 0 4px 12px rgba(0,0,0,0.1);">
+                <div class="card-header" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); color: white; border: none; padding: 20px;">
+                    <h5 class="mb-0"><i class="bi bi-chat-dots"></i> Consultations</h5>
+                </div>
+                <div class="card-body">
+                    {% if recent_consultations %}
+                        <div class="list-group">
+                            {% for consultation in recent_consultations %}
+                                <div class="list-group-item">
+                                    <div class="d-flex justify-content-between">
+                                        <div>
+                                            <h6 class="mb-1">
+                                                {% if consultation.doctor %}
+                                                    Dr. {{ consultation.doctor.first_name }} {{ consultation.doctor.last_name }}
+                                                {% else %}
+                                                    Awaiting Doctor Assignment
+                                                {% endif %}
+                                            </h6>
+                                            <small class="text-muted">
+                                                <i class="bi bi-calendar"></i> {{ consultation.requested_at|date:"M d, Y" }}
+                                            </small>
+                                        </div>
+                                        <span class="consultation-badge {{ consultation.status }}">{{ consultation.get_status_display }}</span>
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        </div>
+                        <a href="{% url 'patient_consultations' %}" class="btn btn-outline-primary btn-sm mt-3 w-100">
+                            View All Consultations
+                        </a>
+                    {% else %}
+                        <p class="text-muted">No consultations yet. <a href="{% url 'request_consultation' %}">Request one now</a></p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Disease Map Section -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="bi bi-map"></i> Disease Outbreak Map</h5>
+                </div>
+                <div class="card-body text-center py-5">
+                    <i class="bi bi-map" style="font-size: 48px; color: #3498DB; margin-bottom: 15px;"></i>
+                    <p class="text-muted mb-3">View disease outbreak locations and risk areas in your region</p>
+                    <a href="{% url 'disease_map' %}" class="btn btn-primary">
+                        <i class="bi bi-map"></i> View Interactive Map
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Profile Completion Alert -->
+    {% if not patient_profile.age %}
+        <div class="alert alert-warning alert-dismissible fade show" role="alert">
+            <strong><i class="bi bi-exclamation-triangle"></i> Complete Your Profile</strong>
+            <p class="mb-0">Your health profile is incomplete. Please update it to get better assessments.</p>
+            <a href="{% url 'patient_profile' %}" class="btn btn-sm btn-warning mt-2">Complete Profile</a>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

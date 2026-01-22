@@ -1,0 +1,152 @@
+{% extends 'myapp/base.html' %}
+
+{% block title %}Symptom Checker - Water Disease Detection{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row mb-4">
+        <div class="col-12">
+            <h1 class="display-6 fw-bold">
+                <i class="bi bi-stethoscope"></i> Symptom Checker
+            </h1>
+            <p class="text-muted">Complete an assessment based on your symptoms and water source</p>
+        </div>
+    </div>
+
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow-lg">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="bi bi-clipboard-check"></i> Health Assessment Form</h5>
+                </div>
+                <div class="card-body p-4">
+                    <form method="post" novalidate>
+                        {% csrf_token %}
+
+                        {% if form.non_field_errors %}
+                            <div class="alert alert-danger">
+                                {% for error in form.non_field_errors %}
+                                    <p>{{ error }}</p>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+
+                        <!-- Water Source -->
+                        <div class="mb-4">
+                            <label for="{{ form.water_source.id_for_label }}" class="form-label fw-bold">
+                                <i class="bi bi-droplet"></i> Water Source <span class="text-danger">*</span>
+                            </label>
+                            <div class="card mb-3 bg-light">
+                                <div class="card-body p-3">
+                                    <small class="text-muted d-block mb-2">
+                                        <i class="bi bi-info-circle"></i> Select the primary water source you have been using.
+                                        Different sources have different disease risks.
+                                    </small>
+                                    <div class="row g-2">
+                                        <div class="col-6 col-md-4">
+                                            <small class="badge bg-success">✓ Low Risk: Tap Water, Bottled Water</small>
+                                        </div>
+                                        <div class="col-6 col-md-4">
+                                            <small class="badge bg-warning">⚠ Medium Risk: Well, Groundwater, Rainwater</small>
+                                        </div>
+                                        <div class="col-6 col-md-4">
+                                            <small class="badge bg-danger">✕ High Risk: River, Lake Water</small>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            {{ form.water_source }}
+                            {% if form.water_source.errors %}
+                                <div class="text-danger mt-1"><i class="bi bi-exclamation-circle"></i> {{ form.water_source.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Symptoms Selection -->
+                        <div class="mb-4">
+                            <label class="form-label fw-bold">
+                                <i class="bi bi-thermometer"></i> Symptoms <span class="text-danger">*</span>
+                            </label>
+                            <div class="alert alert-info alert-sm mb-3">
+                                <small><i class="bi bi-info-circle"></i> Select all symptoms you are experiencing</small>
+                            </div>
+                            
+                            <div class="symptoms-grid">
+                                {% for choice in form.symptoms_list %}
+                                    <div class="form-check mb-2">
+                                        {{ choice.tag }}
+                                        {{ choice.choice_label }}
+                                    </div>
+                                {% endfor %}
+                            </div>
+                            {% if form.symptoms_list.errors %}
+                                <div class="text-danger mt-2">{{ form.symptoms_list.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Other Symptoms -->
+                        <div class="mb-4">
+                            <label for="{{ form.other_symptoms.id_for_label }}" class="form-label">
+                                <i class="bi bi-pencil-square"></i> Other Symptoms
+                            </label>
+                            {{ form.other_symptoms }}
+                            <small class="text-muted">Any other symptoms not listed above</small>
+                        </div>
+
+                        <!-- Duration -->
+                        <div class="row mb-4">
+                            <div class="col-md-6">
+                                <label for="{{ form.duration_days.id_for_label }}" class="form-label fw-bold">
+                                    <i class="bi bi-hourglass-split"></i> Duration <span class="text-danger">*</span>
+                                </label>
+                                {{ form.duration_days }}
+                                <small class="text-muted">Days</small>
+                                {% if form.duration_days.errors %}
+                                    <div class="text-danger mt-1">{{ form.duration_days.errors.0 }}</div>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-6">
+                                <label for="{{ form.temperature.id_for_label }}" class="form-label fw-bold">
+                                    <i class="bi bi-thermometer-high"></i> Body Temperature
+                                </label>
+                                {{ form.temperature }}
+                                <small class="text-muted">Celsius (optional)</small>
+                                {% if form.temperature.errors %}
+                                    <div class="text-danger mt-1">{{ form.temperature.errors.0 }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <!-- Submit -->
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-primary btn-lg fw-bold">
+                                <i class="bi bi-check-circle"></i> Complete Assessment
+                            </button>
+                        </div>
+                        <a href="{% url 'patient_dashboard' %}" class="btn btn-outline-secondary btn-lg w-100 mt-2">
+                            Cancel
+                        </a>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Information Box -->
+            <div class="alert alert-light mt-4 border">
+                <h6 class="fw-bold mb-2"><i class="bi bi-info-circle"></i> Important Information</h6>
+                <ul class="mb-0 small">
+                    <li>This assessment is not a substitute for professional medical advice</li>
+                    <li>Always consult a doctor if symptoms persist or worsen</li>
+                    <li>In case of emergency, call emergency services immediately</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .symptoms-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+        gap: 10px;
+    }
+</style>
+{% endblock %}

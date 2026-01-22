@@ -1,0 +1,71 @@
+{% extends 'myapp/base.html' %}
+
+{% block title %}Request Consultation - Water Disease Detection{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row mb-4">
+        <div class="col-12">
+            <h1 class="display-6 fw-bold">
+                <i class="bi bi-chat-dots"></i> Request Doctor Consultation
+            </h1>
+            <p class="text-muted">Connect with a qualified doctor for professional medical advice</p>
+        </div>
+    </div>
+
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow-lg">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="bi bi-form-check"></i> Consultation Request Form</h5>
+                </div>
+                <div class="card-body p-4">
+                    <form method="post" novalidate>
+                        {% csrf_token %}
+
+                        <div class="mb-4">
+                            <label for="{{ form.assessment.id_for_label }}" class="form-label fw-bold">
+                                <i class="bi bi-clipboard"></i> Select Assessment <span class="text-danger">*</span>
+                            </label>
+                            {{ form.assessment }}
+                            <small class="text-muted d-block mt-2">Choose an assessment related to this consultation</small>
+                            {% if form.assessment.errors %}
+                                <div class="text-danger mt-2">{{ form.assessment.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="alert alert-light border">
+                            <h6 class="fw-bold mb-2"><i class="bi bi-info-circle"></i> What happens next?</h6>
+                            <ul class="small mb-0">
+                                <li>Your consultation request will be reviewed by available doctors</li>
+                                <li>A doctor will be assigned to your case within 24 hours</li>
+                                <li>You will receive the doctor's diagnosis and prescription</li>
+                                <li>Follow up consultations can be requested if needed</li>
+                            </ul>
+                        </div>
+
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-success btn-lg fw-bold">
+                                <i class="bi bi-send"></i> Send Consultation Request
+                            </button>
+                        </div>
+                        <a href="{% url 'patient_dashboard' %}" class="btn btn-outline-secondary btn-lg w-100 mt-2">
+                            Cancel
+                        </a>
+                    </form>
+                </div>
+            </div>
+
+            {% if not form.assessment.queryset.exists %}
+                <div class="alert alert-warning mt-4" role="alert">
+                    <strong><i class="bi bi-exclamation-triangle"></i> No Assessments Found</strong>
+                    <p class="mb-0">You need to complete at least one health assessment before requesting a consultation.</p>
+                    <a href="{% url 'symptom_checker' %}" class="btn btn-sm btn-warning mt-2">
+                        <i class="bi bi-stethoscope"></i> Take Assessment
+                    </a>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

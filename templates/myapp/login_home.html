@@ -1,0 +1,74 @@
+{% extends 'myapp/base.html' %}
+
+{% block title %}Login - Choose Your Role{% endblock %}
+
+{% block content %}
+<div style="min-height: calc(100vh - 100px); display: flex; align-items: center; justify-content: center; padding: 40px 20px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+    <div style="width: 100%; max-width: 600px;">
+        <div style="text-align: center; margin-bottom: 50px; color: white;">
+            <h1 style="font-size: 2.5rem; margin-bottom: 15px; font-weight: 700;">
+                <i class="bi bi-droplet"></i> Health Portal
+            </h1>
+            <p style="font-size: 1.1rem; opacity: 0.95;">Choose your role to access the system</p>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 30px; margin-bottom: 30px;">
+            <!-- Patient Login Card -->
+            <div style="background: white; border-radius: 12px; padding: 40px 30px; box-shadow: 0 8px 20px rgba(0,0,0,0.2); text-align: center; transition: all 0.3s ease; cursor: pointer; position: relative; overflow: hidden;" 
+                 onmouseover="this.style.transform='translateY(-10px)'; this.style.boxShadow='0 15px 40px rgba(0,0,0,0.3)'" 
+                 onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 8px 20px rgba(0,0,0,0.2)'"
+                 onclick='window.location.href="{% url "patient_login" %}"'>
+                <div style="font-size: 4rem; margin-bottom: 20px; color: #667eea;">
+                    <i class="bi bi-person-heart"></i>
+                </div>
+                <h3 style="color: #2C3E50; margin-bottom: 15px; font-weight: 700;">Patient</h3>
+                <p style="color: #666; margin-bottom: 25px; font-size: 0.95rem;">
+                    Access your health assessments, consultations, and medical records
+                </p>
+                <button type="button" style="width: 100%; padding: 12px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border: none; border-radius: 6px; font-weight: 600; cursor: pointer; transition: all 0.3s;" 
+                        onmouseover="this.style.opacity='0.9'" 
+                        onmouseout="this.style.opacity='1'">
+                    Login as Patient <i class="bi bi-arrow-right"></i>
+                </button>
+            </div>
+
+            <!-- Doctor Login Card -->
+            <div style="background: white; border-radius: 12px; padding: 40px 30px; box-shadow: 0 8px 20px rgba(0,0,0,0.2); text-align: center; transition: all 0.3s ease; cursor: pointer; position: relative; overflow: hidden;" 
+                 onmouseover="this.style.transform='translateY(-10px)'; this.style.boxShadow='0 15px 40px rgba(0,0,0,0.3)'" 
+                 onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 8px 20px rgba(0,0,0,0.2)'"
+                 onclick='window.location.href="{% url "doctor_login" %}"'>>
+                <div style="font-size: 4rem; margin-bottom: 20px; color: #f5576c;">
+                    <i class="bi bi-hospital"></i>
+                </div>
+                <h3 style="color: #2C3E50; margin-bottom: 15px; font-weight: 700;">Doctor</h3>
+                <p style="color: #666; margin-bottom: 25px; font-size: 0.95rem;">
+                    Manage patient consultations and provide medical guidance
+                </p>
+                <button type="button" style="width: 100%; padding: 12px; background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); color: white; border: none; border-radius: 6px; font-weight: 600; cursor: pointer; transition: all 0.3s;" 
+                        onmouseover="this.style.opacity='0.9'" 
+                        onmouseout="this.style.opacity='1'">
+                    Login as Doctor <i class="bi bi-arrow-right"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Registration Link -->
+        <div style="background: white; border-radius: 12px; padding: 25px; text-align: center; box-shadow: 0 4px 12px rgba(0,0,0,0.1);">
+            <p style="margin: 0; color: #666;">
+                Don't have an account? 
+                <a href="{% url 'register' %}" style="color: #667eea; font-weight: 700; text-decoration: none;">
+                    Register here <i class="bi bi-arrow-right"></i>
+                </a>
+            </p>
+        </div>
+    </div>
+</div>
+
+<style>
+    @media (max-width: 768px) {
+        div[style*="grid-template-columns: 1fr 1fr"] {
+            grid-template-columns: 1fr !important;
+        }
+    }
+</style>
+{% endblock %}
